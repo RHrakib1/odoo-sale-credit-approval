@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_credit_approval" model="ir.ui.view">
+        <field name="name">sale.order.form.credit.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@id='action_confirm']" position="after">
+                <button name="action_approve_credit"
+                        string="Approve Credit"
+                        type="object"
+                        class="btn-primary"
+                        groups="sale_credit_approval.group_sale_credit_approver"
+                        invisible="state != 'waiting_approval'"/>
+                <button name="action_open_reject_wizard"
+                        string="Reject Credit"
+                        type="object"
+                        class="btn-secondary"
+                        groups="sale_credit_approval.group_sale_credit_approver"
+                        invisible="state != 'waiting_approval'"/>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">draft,sent,waiting_approval,sale</attribute>
+            </xpath>
+            <xpath expr="//header" position="after">
+                <div class="alert alert-warning" role="alert"
+                     invisible="state not in ('draft', 'sent') or not is_credit_exceeded or last_rejection_reason">
+                    <strong>Credit Limit Exceeded:</strong>
+                    This order (including taxes and existing uninvoiced orders) exceeds the customer's credit limit and will require Manager Approval upon confirmation.
+                </div>
+            </xpath>
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-danger" role="alert"
+                     invisible="state != 'draft' or not last_rejection_reason">
+                    <strong>Credit Approval Rejected</strong>
+                    <div class="mt-1">
+                        Rejected by
+                        <field name="rejected_by" readonly="1" class="oe_inline" options="{'no_open': True}"/>
+                        on
+                        <field name="rejected_date" readonly="1" class="oe_inline"/>
+                    </div>
+                    <div class="mt-1">
+                        <strong>Reason: </strong>
+                        <field name="last_rejection_reason" readonly="1" class="oe_inline"/>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//group[@name='partner_details']" position="inside">
+                <field name="company_currency_id" invisible="1"/>
+                <field name="is_credit_exceeded" invisible="1"/>
+                <field name="partner_credit_limit" invisible="not partner_id"/>
+                <field name="partner_current_due" invisible="not partner_id"/>
+                <field name="uninvoiced_order_amount" invisible="not partner_id"/>
+                <field name="projected_due" invisible="not partner_id or state in ('sale', 'cancel')"/>
+                <field name="credit_exceeded_amount"
+                       class="text-danger fw-bold"
+                       invisible="not is_credit_exceeded or state in ('sale', 'cancel')"/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']" position="inside">
+                <field name="approved_by" invisible="not approved_by"/>
+                <field name="approval_date" invisible="not approval_date"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_list_credit_approval" model="ir.ui.view">
+        <field name="name">sale.order.list.credit.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='state']" position="attributes">
+                <attribute name="decoration-warning">state == 'waiting_approval'</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

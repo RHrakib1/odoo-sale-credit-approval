@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_credit_approval_summary_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
+            <div class="page">
+                <div class="oe_structure"/>
+
+                <h2 class="mb-4">
+                    <span>Credit Approval Summary: </span>
+                    <span t-field="doc.name"/>
+                </h2>
+
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <strong>Customer:</strong>
+                        <div t-field="doc.partner_id.name"/>
+                        <div t-if="doc.partner_id.email" class="text-muted" t-field="doc.partner_id.email"/>
+                    </div>
+                    <div class="col-6">
+                        <strong>Order Status:</strong>
+                        <div>
+                            <span t-field="doc.state"/>
+                        </div>
+                        <div t-if="doc.date_order" class="text-muted mt-1">
+                            <strong>Order Date: </strong>
+                            <span t-field="doc.date_order" t-options='{"widget": "date"}'/>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="mb-2">Credit Exposure Summary</h4>
+                <table class="table table-sm table-bordered mb-4">
+                    <tbody>
+                        <tr>
+                            <th style="width: 45%;">Credit Limit Enabled</th>
+                            <td>
+                                <span t-if="doc.partner_id.enable_credit_limit">Yes</span>
+                                <span t-else="">No</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Customer Credit Limit</th>
+                            <td>
+                                <span t-field="doc.partner_credit_limit"
+                                      t-options='{"widget": "monetary", "display_currency": doc.company_currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Current Due</th>
+                            <td>
+                                <span t-field="doc.partner_current_due"
+                                      t-options='{"widget": "monetary", "display_currency": doc.company_currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Uninvoiced Orders</th>
+                            <td>
+                                <span t-field="doc.uninvoiced_order_amount"
+                                      t-options='{"widget": "monetary", "display_currency": doc.company_currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Order Total (Tax Included)</th>
+                            <td>
+                                <span t-field="doc.amount_total"
+                                      t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr class="table-light fw-bold">
+                            <th>Projected Due</th>
+                            <td>
+                                <span t-field="doc.projected_due"
+                                      t-options='{"widget": "monetary", "display_currency": doc.company_currency_id}'/>
+                            </td>
+                        </tr>
+                        <tr t-if="doc.is_credit_exceeded" class="table-danger fw-bold">
+                            <th>Credit Exceeded By</th>
+                            <td>
+                                <span t-field="doc.credit_exceeded_amount"
+                                      t-options='{"widget": "monetary", "display_currency": doc.company_currency_id}'/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 class="mb-2">Approval Details</h4>
+                <table class="table table-sm table-bordered">
+                    <tbody>
+                        <tr>
+                            <th style="width: 45%;">Approved By</th>
+                            <td>
+                                <span t-if="doc.approved_by" t-field="doc.approved_by.name"/>
+                                <span t-else="" class="text-muted">Not approved yet</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Approval Date</th>
+                            <td>
+                                <span t-if="doc.approval_date" t-field="doc.approval_date"/>
+                                <span t-else="" class="text-muted">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="oe_structure"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_credit_approval_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="sale_credit_approval.report_credit_approval_summary_document" t-lang="doc.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

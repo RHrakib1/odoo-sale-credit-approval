@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_credit_limit" model="ir.ui.view">
+        <field name="name">res.partner.form.credit.limit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sale']" position="inside">
+                <field name="currency_id" invisible="1"/>
+                <field name="enable_credit_limit"/>
+                <field name="custom_credit_limit" invisible="not enable_credit_limit"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
